@@ -1,6 +1,7 @@
-# TOH DevKit, DEV mode (6.2 kOhm ID -> vendor/product 0000/0000).
-# Installed by the toh-devkit RPM to /usr/share/tohd-1/tohs/0000/0000/devkit.yaml (symbiosis reads it when the
-# cover is attached). Format: github.com/sailfishos/symbiosis doc/configuration.md
+# TOH DevKit. Installed by the toh-devkit RPM twice (symbiosis reads it when the cover is attached):
+#   /usr/share/tohd-1/tohs/0000/0000/devkit.yaml  DEV mode (6.2 kOhm ID, no memory chip -> vendor/product 0000/0000)
+#   /usr/share/tohd-1/tohs/0000/0001/devkit.yaml  CHIP mode (10 kOhm ID, the firmware's memory-chip image says 0000/0001)
+# Format: github.com/sailfishos/symbiosis doc/configuration.md
 override:
   product-name: TOH DevKit
 access:
@@ -10,4 +11,4 @@ access:
 devices:
   # every address used on the bus must be listed (I3C wrapper driver); no name:, so no kernel driver binds
   - address: 0x42   # RP2040 firmware (firmware/devkit-fw)
-  - address: 0x50   # memory-chip image (CHIP mode, later)
+  - address: 0x50   # memory-chip image (CHIP mode; symbiosis reads it itself, listed so toh-i2c can read it too)

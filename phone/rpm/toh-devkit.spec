@@ -6,7 +6,7 @@
 
 Name:       toh-devkit
 Version:    %{tdk_version}
-Release:    1
+Release:    2
 Summary:    TOH DevKit: talk to the breadboard dev cover's microcontroller
 License:    BSD-3-Clause
 URL:        https://github.com/lorenz-graf/toh-devkit
@@ -30,6 +30,7 @@ S=%{_sourcedir}
 install -D -m 0755 $S/toh-i2c     %{buildroot}/usr/bin/toh-i2c
 install -D -m 0755 $S/toh-devkitd %{buildroot}/usr/libexec/toh-devkit/toh-devkitd
 install -D -m 0644 $S/devkit.yaml %{buildroot}/usr/share/tohd-1/tohs/0000/0000/devkit.yaml
+install -D -m 0644 $S/devkit.yaml %{buildroot}/usr/share/tohd-1/tohs/0000/0001/devkit.yaml
 install -D -m 0644 $S/io.github.lorenz_graf.TohDevkit.service %{buildroot}/usr/share/dbus-1/services/io.github.lorenz_graf.TohDevkit.service
 install -D -m 0644 $S/toh-devkit.qml     %{buildroot}/usr/share/toh-devkit/qml/toh-devkit.qml
 install -D -m 0644 $S/toh-devkit.desktop %{buildroot}/usr/share/applications/toh-devkit.desktop
@@ -55,6 +56,8 @@ fi
 %dir /usr/share/tohd-1/tohs/0000
 %dir /usr/share/tohd-1/tohs/0000/0000
 /usr/share/tohd-1/tohs/0000/0000/devkit.yaml
+%dir /usr/share/tohd-1/tohs/0000/0001
+/usr/share/tohd-1/tohs/0000/0001/devkit.yaml
 /usr/share/dbus-1/services/io.github.lorenz_graf.TohDevkit.service
 %dir /usr/share/toh-devkit
 %dir /usr/share/toh-devkit/qml

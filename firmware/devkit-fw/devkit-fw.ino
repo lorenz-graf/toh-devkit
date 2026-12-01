@@ -4,6 +4,7 @@
 //
 // Wiring (breakout header -> Zero): 5V -> 5V, GND -> GND, SDA -> GP26, SCL -> GP15 (both on the RP2040's I2C1 block).
 // The phone has the pull-ups and switches them on only while a program has borrowed the bus.
+// CHIP mode (10 kOhm ID): also pin 28 -> 26 and pin 29 -> 15 (the RP2040's other I2C block, I2C0, answers 0x50).
 //
 // WHY NO Wire LIBRARY: the TOH bus is an I3C bus, and its controller does NOT support clock stretching (verified with
 // a logic analyzer: it keeps clocking while the target holds SCL low). The RP2040's I2C block holds SCL low after a
@@ -25,9 +26,16 @@
 //   0x88-0x8B  R   bench: pattern errors at 0x80, uint32 LE (resyncs to the received byte after an error)
 //   0x8C       W   write 0x5A = reset the bench counters
 //   0xF0       W   write 0xB0 = reboot into the USB bootloader (BOOTSEL), for flashing without the button
+//
+// I2C 0x50: read-only TOH memory-chip image (toh_image.h, from ../../scripts/make_toh_image.py), 8-bit data address
+// like an AT24C16 block: write [addr] then read. Lets the DevKit use the 10 kOhm ID (CHIP mode): symbiosis reads it
+// 100 ms after power-on, and the phone then knows the cover by the image's vendor/product ID and name. In DEV mode
+// (6.2 kOhm) nobody reads it, so it does no harm. Each pin belongs to one I2C block only, so 0x50 needs its own pin
+// pair (28/29) wired to the same bus lines.
 #include <hardware/i2c.h>
 #include <hardware/gpio.h>
 #include <Adafruit_NeoPixel.h>
+#include "toh_image.h"
 // Diagnostics: build with DEBUG_SERIAL=1 to print counters over USB serial once a second
 // (arduino-cli ... --build-property "compiler.cpp.extra_flags=-DDEBUG_SERIAL=1").
 #ifndef DEBUG_SERIAL
@@ -36,6 +44,8 @@
 
 const uint8_t ADDR = 0x42, PIN_SDA = 26, PIN_SCL = 15, PIN_LED = 16, PIN_GP14 = 14;
 #define I2C_HW i2c1   // the block that owns PIN_SDA/PIN_SCL: i2c0 for e.g. GP0/1 or GP28/29, i2c1 for GP26/GP15
+const uint8_t CHIP_ADDR = 0x50, PIN_CHIP_SDA = 28, PIN_CHIP_SCL = 29;
+#define I2C_CHIP i2c0  // the block that owns GP28/GP29
 const uint8_t VER_MAJOR = 0, VER_MINOR = 5;
 const uint8_t REG_UPTIME = 0x06, REG_LED = 0x10, REG_GP14 = 0x14, REG_BOOT = 0xF0, BOOT_MAGIC = 0xB0;
 const uint8_t REG_SINK = 0x80, REG_SOURCE = 0x81, REG_BCOUNT = 0x84, REG_BERR = 0x88, REG_BRESET = 0x8C,
@@ -61,11 +71,30 @@ static void __not_in_flash_func(snapshotUptime)() {
   for (int i = 0; i < 4; i++) regs[REG_UPTIME + i] = (t >> (8 * i)) & 0xFF;
 }
 
-// Core 1: poll the I2C block forever. Runs from RAM so a flash cache miss can't delay an answer.
+// 0x50: the memory-chip image (block 0 only; the data address wraps at 256 like a real chip)
+static uint8_t chipImage[256];   // RAM copy (.bss): the poll loop must not wait on flash
+static void __not_in_flash_func(chipPoll)(i2c_hw_t *c, uint8_t &cptr) {
+  uint32_t raw = c->raw_intr_stat;
+  if (raw & I2C_IC_RAW_INTR_STAT_TX_ABRT_BITS) (void)c->clr_tx_abrt;   // first, as for 0x42
+  if (raw & I2C_IC_RAW_INTR_STAT_RD_REQ_BITS) {
+    c->data_cmd = chipImage[cptr++];
+    (void)c->clr_rd_req;
+  }
+  while (c->status & I2C_IC_STATUS_RFNE_BITS) {
+    uint32_t dc = c->data_cmd;
+    if (dc & I2C_IC_DATA_CMD_FIRST_DATA_BYTE_BITS) cptr = dc & 0xFF;   // data address; further bytes ignored
+  }
+  if (raw & I2C_IC_RAW_INTR_STAT_STOP_DET_BITS) (void)c->clr_stop_det;
+  if (raw & I2C_IC_RAW_INTR_STAT_START_DET_BITS) (void)c->clr_start_det;
+  if (raw & I2C_IC_RAW_INTR_STAT_RESTART_DET_BITS) (void)c->clr_restart_det;
+}
+
+// Core 1: poll both I2C blocks forever. Runs from RAM so a flash cache miss can't delay an answer.
 static void __not_in_flash_func(i2cTargetLoop)() {
-  i2c_hw_t *h = I2C_HW->hw;
-  uint8_t ptr = 0;
+  i2c_hw_t *h = I2C_HW->hw, *c = I2C_CHIP->hw;
+  uint8_t ptr = 0, cptr = 0;
   for (;;) {
+    chipPoll(c, cptr);
 #if DEBUG_SERIAL
     nLoops++;
 #endif
@@ -126,6 +155,11 @@ void setup1() {
   gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
   gpio_pull_up(PIN_SDA);  // weak (~50 kOhm) internal pull-ups only keep the lines defined while the phone's are off
   gpio_pull_up(PIN_SCL);
+  memcpy(chipImage, TOH_IMAGE, sizeof chipImage);
+  i2c_init(I2C_CHIP, 1000000);
+  i2c_set_slave_mode(I2C_CHIP, true, CHIP_ADDR);
+  gpio_set_function(PIN_CHIP_SDA, GPIO_FUNC_I2C);
+  gpio_set_function(PIN_CHIP_SCL, GPIO_FUNC_I2C);
   i2cTargetLoop();        // never returns
 }
 

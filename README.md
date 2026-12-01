@@ -3,7 +3,7 @@
 Breadboard dev cover for The Other Half (TOH) connector of the Jolla Phone 2026.
 
 > [!WARNING]
-> **Work in progress, only partly tested.** One unit is built and works in DEV mode (6.2 kΩ ID): the phone detects it, switches 5 V on, and an app on the phone switches two LEDs on the RP2040 over I²C. CHIP mode and modules are not tested yet, and the firmware has known issues (see [firmware/README.md](firmware/README.md)). The designs are based on Jolla's models, the official spec and measurements, but expect mistakes. Use at your own risk, and check fit and voltages with a multimeter before putting anything on your phone.
+> **Work in progress, only partly tested.** One unit is built and works in DEV mode (6.2 kΩ ID): the phone detects it, switches 5 V on, and an app on the phone switches two LEDs on the RP2040 over I²C. CHIP mode (10 kΩ ID, the RP2040 acting as the memory chip) works too since firmware 0.5. Modules are separate projects (e.g. [TOH IR Remote](https://github.com/lorenz-graf/toh-ir-remote)), and the firmware has known issues (see [firmware/README.md](firmware/README.md)). The designs are based on Jolla's models, the official spec and measurements, but expect mistakes. Use at your own risk, and check fit and voltages with a multimeter before putting anything on your phone.
 
 A 3D-printed back cover ("The Other Half", TOH) for the Jolla Phone 2026 (`jp2601`) that brings the phone's 7 TOH contacts out to a mini breadboard on the back of the phone, for prototyping covers with a microcontroller (RP2040-Zero) and plug-in modules (IR, sub-GHz, LoRa, RFID, …).
 
@@ -48,7 +48,7 @@ TOH spec (pins, ID resistors, memory chip format): https://docs.sailfishos.org/D
 | 6 | SDA | I²C data, 3.3 V | same |
 | 7 | 5V OUT | the cover's only power supply, 5 V, max 1 A, switched by the phone | |
 
-What happens on attach, as I understand the spec and symbiosis (not verified on hardware yet): INT goes low → the phone switches 5 V on → reads the ID resistor through an ADC → with 6.2 kΩ (development ID) it uses vendor/product `0000/0000` and keeps 5 V on; with 10 kΩ it waits 100 ms and reads a memory chip at I²C 0x50. INT going high again counts as "cover removed".
+What happens on attach (from the spec and symbiosis; both IDs verified on the first unit): INT goes low → the phone switches 5 V on → reads the ID resistor through an ADC → with 6.2 kΩ (development ID) it uses vendor/product `0000/0000` and keeps 5 V on; with 10 kΩ it waits 100 ms and reads a memory chip at I²C 0x50. INT going high again counts as "cover removed".
 
 ## Contact board ([pcb/contact/](pcb/contact/))
 
@@ -86,7 +86,7 @@ Most options are **solder jumpers**: small pads next to each other on the board.
 |---|---|---|---|
 | **D1** 1N5817 (Schottky), or SS14 (SMA) on the SMD pads | sits in the phone's 5 V line. I *think* it's needed: many small boards (the RP2040-Zero included) tie their 5 V pin directly to USB VBUS, and I couldn't find out whether the phone protects its 5 V output (pin 7) against power coming back in. With D1, USB should be able to stay plugged in while the cover is on the phone (flashing, serial debug). Costs ~0.3–0.45 V, so the breadboard gets ~4.6 V instead of 5 V; fine for the microcontroller, which makes its own 3.3 V | fitted, band (K) toward the header | keep it unless you know pin 7 is protected |
 | **R1** 6.2 kΩ (THT or 1206) | ID resistor for **DEV mode** (development ID, no memory chip; the phone should detect the cover without any firmware). **Use while developing** | fitted | |
-| **R2** 10 kΩ (THT or 1206) | ID resistor for **CHIP mode** (the microcontroller pretends to be the memory chip; see [ID-modes.md](ID-modes.md)). Only once that firmware works reliably | fitted | |
+| **R2** 10 kΩ (THT or 1206) | ID resistor for **CHIP mode** (the microcontroller pretends to be the memory chip; see [ID-modes.md](ID-modes.md)). Needs firmware 0.5+ and two extra wires on the Zero (28 → 26, 29 → 15) | fitted | |
 | **JP2** DEV / CHIP (3-pad solder jumper, top right) | connects ID to R1 or R2 | **DEV** (left + middle bridged) | to CHIP: cut the left bridge, check with a multimeter, bridge middle + right with solder. **Never bridge all three** (≈ 3.8 kΩ, not a valid ID: I expect the phone not to recognise it and switch 5 V off) |
 | **JP1** INT-GND (solder jumper) | ties INT to GND, so the phone sees the cover as attached | **bridged** | only if the MCU should drive INT itself later (as far as I understand, symbiosis doesn't support cover interrupts yet; its README lists proper interrupt handling as missing). Then cut it and drive INT open-drain (pull low, never high) |
 | **JP4** (solder jumper under "5V MEAS") + **J3** (2-pin header) | J3 is a measuring point in the 5 V line; JP4 bridges it so 5 V works without anything on J3 | JP4 **bridged**, J3 empty | to measure what the RP2040 and modules draw (limit 1 A): cut JP4 once, put a multimeter (current range) across J3. **From then on J3 needs a jumper cap or Dupont wire** for normal use, or re-bridge JP4 with solder |
@@ -99,11 +99,11 @@ Header out (`J2`, left to right): `5V` (after D1) · `GND` · `SDA` · `SCL` · 
 | | DEV | CHIP |
 |---|---|---|
 | ID resistor (JP2) | 6.2 kΩ | 10 kΩ |
-| Phone sees | vendor/product `0000/0000`, no name | whatever the RP2040's emulated memory chip says (planned `0000/0001`, name, product link) |
-| Firmware needed for detection (expected, not tested) | no | **yes** (answer at 0x50 within 100 ms, payload with `PO` = true, otherwise I expect the phone to switch 5 V off again) |
+| Phone sees | vendor/product `0000/0000`, no name | what the RP2040's emulated memory chip says: `0000/0001`, "TOH DevKit", vendor name, websites |
+| Firmware needed for detection | no | **yes** (firmware 0.5+ answers at 0x50 within 100 ms; its image says "leave power on", so 5 V stays on) |
 | Use for | developing, flashing, anything unstable | the real-product path, the "install the companion app" link |
 
-Firmware should always serve both 0x50 and its own address (planned 0x42); then switching modes is only the jumper. Details, checks and failure symptoms: **[ID-modes.md](ID-modes.md)**.
+The firmware always serves both 0x50 and its own address 0x42, so switching modes is only the jumper (plus the two CHIP-mode wires, which do no harm in DEV mode). **Building your own cover on the DevKit?** Give it its own identity: set vendor 0x0000 (or your own vendor ID) and your own product ID in `scripts/make_toh_image.py` and rebuild, so the phone doesn't apply the TOH DevKit's config to it. Details, checks and failure symptoms: **[ID-modes.md](ID-modes.md)**.
 
 ## Parts
 
@@ -125,7 +125,7 @@ Firmware should always serve both 0x50 and its own address (planned 0x42); then 
 1. **Contact board** into the indent, gold pads toward the phone, square pad 1 next to the slot side. Glue it at the edges. It must sit flush; if pins don't make contact later, shim it from behind (a layer of tape)
 2. **Breakout:** D1 (band toward the header), R1 6.2 kΩ, R2 10 kΩ (through-hole or SMD, one per position), 6-pin header (pins down). Leave the jumpers as shipped (DEV, INT-GND bridged, JP4 bridged, NO USB open)
 3. **Wires:** six wires (not VIN) from the contact board's wire pads (wiring diagram: [renders/wiring.png](renders/wiring.png); pads alone, seen from outside: [renders/wire-pads-outside.png](renders/wire-pads-outside.png)), out through the slot, into the breakout's **wire row** (round holes) by label, never onto the header. Keep them short and flat; stick the breadboard on the outside of the cover near the slot
-4. **RP2040-Zero** on the breadboard: **header** `5V` → Zero `5V` (never the wire row's 5V, see the box under Breakout board), `GND` → `GND`, `SDA` → GP26, `SCL` → GP15 (any I²C pair works if the firmware matches; see [firmware/README.md](firmware/README.md)), optionally `INT`/`ID` to spare pins for monitoring only. No I²C pull-ups. 3.3 V modules: the Zero's 3V3 is weak, give radios their own 3.3 V regulator from `5V`
+4. **RP2040-Zero** on the breadboard: **header** `5V` → Zero `5V` (never the wire row's 5V, see the box under Breakout board), `GND` → `GND`, `SDA` → GP26, `SCL` → GP15 (any I²C pair works if the firmware matches; see [firmware/README.md](firmware/README.md)); for CHIP mode also **GP28 → GP26** and **GP29 → GP15** (the RP2040's second I²C block, which answers as the memory chip), optionally `INT`/`ID` to spare pins for monitoring only. No I²C pull-ups. 3.3 V modules: the Zero's 3V3 is weak, give radios their own 3.3 V regulator from `5V`
 
 ## First test (no firmware needed)
 
@@ -178,7 +178,7 @@ As far as I found, Sailfish has no way to prompt for a companion app on attach; 
 - ~~RP2040 firmware + phone package, LEDs from an app~~ done
 - Firmware: garbage on the first read after a restart (the lock-up holding SCL low is fixed in v0.4)
 - RPM: restart a running `toh-devkitd` on update (symbiosis refuses a process whose program file was replaced)
-- CHIP mode: the memory-chip image at 0x50
+- ~~CHIP mode: the memory-chip image at 0x50~~ done (firmware 0.5)
 - Modules: IR first, then CC1101 (433 MHz), RDM630 (125 kHz RFID; 5 V UART, needs a divider to 3.3 V), SX1262 LoRa (own 3.3 V regulator)
 
 ## Design notes (why it is like this)
