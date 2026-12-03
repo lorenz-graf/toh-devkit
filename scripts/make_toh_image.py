@@ -14,7 +14,7 @@ import struct
 import zlib
 from pathlib import Path
 
-VENDOR_ID = 0x0000   # reserved for TOH development
+VENDOR_ID = 0x0002   # Lorenz Graf (assigned in the JP2601-TOH docs; firmware 0.5 used 0x0000)
 PRODUCT_ID = 0x0001  # TOH DevKit (the TOH IR Remote is 0x0002)
 PAYLOAD = {
     "SC": 0,

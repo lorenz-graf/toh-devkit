@@ -1,6 +1,7 @@
-# TOH DevKit. Installed by the toh-devkit RPM twice (symbiosis reads it when the cover is attached):
+# TOH DevKit. Installed by the toh-devkit RPM three times (symbiosis reads it when the cover is attached):
 #   /usr/share/tohd-1/tohs/0000/0000/devkit.yaml  DEV mode (6.2 kOhm ID, no memory chip -> vendor/product 0000/0000)
-#   /usr/share/tohd-1/tohs/0000/0001/devkit.yaml  CHIP mode (10 kOhm ID, the firmware's memory-chip image says 0000/0001)
+#   /usr/share/tohd-1/tohs/0000/0001/devkit.yaml  CHIP mode, firmware 0.5 (memory-chip image says 0000/0001)
+#   /usr/share/tohd-1/tohs/0002/0001/devkit.yaml  CHIP mode (10 kOhm ID, firmware 0.6+: memory-chip image says 0002/0001)
 # Format: github.com/sailfishos/symbiosis doc/configuration.md
 override:
   product-name: TOH DevKit

@@ -1,10 +1,11 @@
-// TOH DevKit firmware v0.5: RP2040-Zero as I2C target for the Jolla Phone 2026's TOH connector.
+// TOH DevKit firmware v0.6: RP2040-Zero as I2C target for the Jolla Phone 2026's TOH connector.
 // Board: Waveshare RP2040-Zero, Arduino core "Raspberry Pi Pico/RP2040" by Earle Philhower (rp2040:rp2040).
 // Build/flash: see ../README.md.
 //
 // Wiring (breakout header -> Zero): 5V -> 5V, GND -> GND, SDA -> GP26, SCL -> GP15 (both on the RP2040's I2C1 block).
 // The phone has the pull-ups and switches them on only while a program has borrowed the bus.
 // CHIP mode (10 kOhm ID): also pin 28 -> 26 and pin 29 -> 15 (the RP2040's other I2C block, I2C0, answers 0x50).
+// v0.6: memory-chip image with the assigned vendor ID 0x0002 (was 0x0000, the shared development ID).
 //
 // WHY NO Wire LIBRARY: the TOH bus is an I3C bus, and its controller does NOT support clock stretching (verified with
 // a logic analyzer: it keeps clocking while the target holds SCL low). The RP2040's I2C block holds SCL low after a
@@ -46,7 +47,7 @@ const uint8_t ADDR = 0x42, PIN_SDA = 26, PIN_SCL = 15, PIN_LED = 16, PIN_GP14 = 
 #define I2C_HW i2c1   // the block that owns PIN_SDA/PIN_SCL: i2c0 for e.g. GP0/1 or GP28/29, i2c1 for GP26/GP15
 const uint8_t CHIP_ADDR = 0x50, PIN_CHIP_SDA = 28, PIN_CHIP_SCL = 29;
 #define I2C_CHIP i2c0  // the block that owns GP28/GP29
-const uint8_t VER_MAJOR = 0, VER_MINOR = 5;
+const uint8_t VER_MAJOR = 0, VER_MINOR = 6;
 const uint8_t REG_UPTIME = 0x06, REG_LED = 0x10, REG_GP14 = 0x14, REG_BOOT = 0xF0, BOOT_MAGIC = 0xB0;
 const uint8_t REG_SINK = 0x80, REG_SOURCE = 0x81, REG_BCOUNT = 0x84, REG_BERR = 0x88, REG_BRESET = 0x8C,
               BRESET_MAGIC = 0x5A;

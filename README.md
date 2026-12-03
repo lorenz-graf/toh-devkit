@@ -99,7 +99,7 @@ Header out (`J2`, left to right): `5V` (after D1) · `GND` · `SDA` · `SCL` · 
 | | DEV | CHIP |
 |---|---|---|
 | ID resistor (JP2) | 6.2 kΩ | 10 kΩ |
-| Phone sees | vendor/product `0000/0000`, no name | what the RP2040's emulated memory chip says: `0000/0001`, "TOH DevKit", vendor name, websites |
+| Phone sees | vendor/product `0000/0000`, no name | what the RP2040's emulated memory chip says: `0002/0001`, "TOH DevKit", vendor name, websites |
 | Firmware needed for detection | no | **yes** (firmware 0.5+ answers at 0x50 within 100 ms; its image says "leave power on", so 5 V stays on) |
 | Use for | developing, flashing, anything unstable | the real-product path, the "install the companion app" link |
 
