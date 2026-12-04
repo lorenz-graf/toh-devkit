@@ -11,7 +11,8 @@
 # - model/wide-bump/ctohm-cover.step|stl: cTOH-M frame (no-sanding version) with the wide cutout (same taper as the
 #   stock opening, 0.1 mm clearance), the magnet-ring recess filled, a blind pocket under the contact board's wire
 #   pads (solder joints, ID resistor) and a cable channel from there straight up to the cutout: 6.5 wide (4 wires of
-#   1.5 mm side by side), 1.0 deep (floor 0.4). Print the outside face down.
+#   1.5 mm side by side), 1.0 deep (floor 0.4); the two side-wall ribs that don't fit the phone removed. Print the
+#   outside face down.
 # Phone coords: u = mm from the phone's right edge, v = mm from its bottom edge (seen from behind). Model frame =
 # Jolla's toh-3d-model: X = -37 + u, Y = -78.8 + v, inside of the cover = +Z, outside face Z -3.0, inner surface -1.6.
 # Run from this folder: freecadcmd -c "exec(open('make_wide_bump.py').read())"
@@ -42,6 +43,11 @@ FLASH_U, FLASH_V, FLASH_R, CONE = 44.6, 134.0, 3.0, math.radians(25)
 RING_C, RING_R, RING_Z = (37.05, 78.6), (21.85, 28.65), -2.3   # cTOH-M magnet-ring recess (0.7 deep): filled
 CHANNEL_U, CHANNEL_D = (25.25, 31.75), 1.0                    # 6.5 wide: 4 wires x 1.5 + 0.5
 POCKET_U, POCKET_V, POCKET_Z = (25.0, 34.0), (9.5, 14.5), -2.7  # blind pocket under the wire pads (floor 0.3)
+# cTOH-M ribs that don't fit the phone (user, 2026-12-04: cut off by hand on every print): one on each long side's
+# inner wall, 0.5 inward, 2.25 long, from the plate to 0.3 above the rim. Replaced by the plain wall next to them.
+# (wall u range, rib v range, v where the copied plain wall starts)
+RIBS = (((71.9, 74.5), (136.6, 139.15), 131.0), ((-0.5, 2.1), (134.6, 137.15), 129.5))
+RIB_Z = (-1.3, 3.0)
 # --- open back: compartment + lid ---
 ROOF_T, LID_T, REB, LID_CLEAR = 0.8, 0.8, 0.6, 0.1
 CAV = (6.9, 47.5, 117.45, 150.15)
@@ -121,6 +127,12 @@ ring = Part.makeCylinder(RING_R[1] + 0.05, INNER - RING_Z + 0.05, c).cut(Part.ma
 cutout = prism(FL0 + CLEAR, FACE - 1.0, FACE).fuse([loft(FACE, INNER, CLEAR), prism(flange_off(INNER) + CLEAR, INNER, INNER + 0.1)])
 cut_v = V0 - flange_off(INNER) - CLEAR          # the cutout's lower edge at the inner surface (~113.7)
 cover = s.fuse(ring).cut(cutout)
+for (ru0, ru1), (rv0, rv1), src in RIBS:
+    plain = cover.common(box(ru0, ru1, src, src + rv1 - rv0, *RIB_Z))
+    mid = cover.common(box(ru0, ru1, src + (rv1 - rv0) / 2, src + (rv1 - rv0) / 2 + 0.01, *RIB_Z))
+    assert abs(plain.Volume - mid.Volume * (rv1 - rv0) / 0.01) < 1e-3, "copied wall isn't uniform"
+    plain.translate(App.Vector(0, rv0 - src, 0))
+    cover = cover.cut(box(ru0, ru1, rv0, rv1, *RIB_Z)).fuse(plain)
 cover = cover.cut(box(POCKET_U[0], POCKET_U[1], POCKET_V[0], POCKET_V[1], POCKET_Z, INNER + 1.0, r=1.0))
 cover = one(cover.cut(box(CHANNEL_U[0], CHANNEL_U[1], POCKET_V[1] - 1, cut_v + 1, INNER - CHANNEL_D, INNER + 1.0, r=0.5)))
 

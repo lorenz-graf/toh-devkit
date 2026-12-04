@@ -30,7 +30,7 @@ TOH spec (pins, ID resistors, memory chip format): https://docs.sailfishos.org/D
  [RP2040-Zero + modules] on the breadboard
 ```
 
-- **Cover** (`model/default-bump/`): the community **cTOH-M** frame from Jolla's [toh-designs](https://github.com/sailfishos/toh-designs) repo, laid flat for printing, plus the wire slot. The frame already has an indent for a contact board; nothing else was changed
+- **Cover** (`model/default-bump/`): the community **cTOH-M** frame from Jolla's [toh-designs](https://github.com/sailfishos/toh-designs) repo, laid flat for printing, plus the wire slot. The frame already has an indent for a contact board. One rib on each long side's inner wall (about 137 mm from the bottom edge) is removed: it didn't fit the phone and had to be cut off after every print; nothing else was changed
 - **Contact board:** 0.6 mm thick, meant to sit flush in the indent. 7 gold pads should touch the phone's pins; vias carry the signals to wire pads on the other side, right above the slot
 - **Breakout board:** takes the wires, sets the cover's ID, ties INT to GND, protects the phone from USB backfeed, and gives the breadboard a clean 6-pin header
 
@@ -200,7 +200,7 @@ As far as I found, Sailfish has no way to prompt for a companion app on attach; 
 ## Files
 
 - `model/default-bump/`: the DevKit cover as built. `ctohm-dev.stl`: cover frame (outside face down, ready for the slicer). `ctohm-bump-roof-down.stl`: camera bump (print roof down; `ctohm-bump.stl` is the older open-side-down variant). `indent-outline.txt`: indent outline used for the PCB
-- `model/wide-bump/` (not printed yet): a generic base for covers with a wider camera bump, which should stop the phone from rocking when it lies on its back (the stock bump is off-centre). `ctohm-cover.stl`: cTOH-M frame with a wide cutout and a 6.5 mm cable channel from the contact board up to it. `ctohm-bump.stl`: the bump, 5.7 mm from both long edges, with a compartment on the phone side for electronics. `ctohm-lid.stl`: snaps in to close the compartment. Made by `scripts/make_wide_bump.py`
+- `model/wide-bump/` (not printed yet): a generic base for covers with a wider camera bump, which should stop the phone from rocking when it lies on its back (the stock bump is off-centre). `ctohm-cover.stl`: cTOH-M frame (the two side-wall ribs removed, as above) with a wide cutout and a 6.5 mm cable channel from the contact board up to it. `ctohm-bump.stl`: the bump, 5.7 mm from both long edges, with a compartment on the phone side for electronics. `ctohm-lid.stl`: snaps in to close the compartment. Made by `scripts/make_wide_bump.py`
 - STEP files of all models are in a `step/` folder next to the STLs
 - [pcb/contact/](pcb/contact/), [pcb/breakout/](pcb/breakout/): `make_board.py` generates the KiCad board (edit the script, not the board), `README.md` with details, `dev-toh-*-gerbers.zip` = current design (breakout: v3; the ordered v2 is `dev-toh-breakout-v2-gerbers-ordered.zip`)
 - [ID-modes.md](ID-modes.md): DEV vs CHIP mode in detail
