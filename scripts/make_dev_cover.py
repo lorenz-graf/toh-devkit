@@ -18,7 +18,7 @@ def src(name):
         if os.path.exists(p): return p
     raise FileNotFoundError(name + " (set TOH_DESIGNS to a clone of github.com/sailfishos/toh-designs)")
 OG = src("Optional_Frame-Final1-no sanding.step")
-OUT = os.path.join(REPO, "model", "default-bump"); os.makedirs(os.path.join(OUT, "step"), exist_ok=True)   # STLs; STEPs in step/
+OUT = os.path.join(REPO, "model", "breadboard-default-bump"); os.makedirs(os.path.join(OUT, "step"), exist_ok=True)   # STLs; STEPs in step/
 SLOT_U = (25.0, 34.0)   # wire slot, mm from the phone's right edge
 SLOT_V = (9.5, 12.5)    # mm from the phone's bottom edge (inside the indent's upper-right arm)
 R = 1.0                 # slot corner radius

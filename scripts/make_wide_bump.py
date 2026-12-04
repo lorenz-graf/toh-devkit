@@ -1,14 +1,14 @@
-# Generic wide-bump cover, wide camera bump and its lid (user, 2026-11-25), into model/wide-bump/ (the stock-bump
-# parts are in model/default-bump/). Generic: no project-specific parts (projects add theirs on top, e.g. ../toh-ir).
-# - model/wide-bump/ctohm-bump.step|stl: copy of the community cTOH-M camera bump made wider, roof outline
+# Generic wide-bump cover, wide camera bump and its lid (user, 2026-11-25), into model/enclosed-wide-bump/ (the stock-bump
+# parts are in model/breadboard-default-bump/). Generic: no project-specific parts (projects add theirs on top, e.g. ../toh-ir).
+# - model/enclosed-wide-bump/ctohm-bump.step|stl: copy of the community cTOH-M camera bump made wider, roof outline
 #   u 5.7-68.3 (the same 5.7 mm from both long edges; the stock bump is off-centre and the phone rocks on it), same
 #   3.2 mm height, camera windows and cavity, same tapered edge; a cone over the flash. It goes into the cover's cutout
 #   from the inside, then the cover goes on the phone (like the stock bump). STL: roof down on the bed, no supports.
 #   Its back (phone side) is OPEN: a compartment u 6.9-47.5 x v 117.45-150.15, 2.8 high, in the wide part; the flash
 #   tube stays closed (pillar); a 6.5 mm wire passage under its lower edge, in line with the cover's cable channel.
-# - model/wide-bump/ctohm-lid.step|stl: closes the compartment, 0.8 thick, snaps into a rebate (beads r 0.3 on its long
+# - model/enclosed-wide-bump/ctohm-lid.step|stl: closes the compartment, 0.8 thick, snaps into a rebate (beads r 0.3 on its long
 #   edges), flush with the bump's inner face (the phone also holds it); 6.5 mm wire notch at the channel. Print flat.
-# - model/wide-bump/ctohm-cover.step|stl: cTOH-M frame (no-sanding version) with the wide cutout (same taper as the
+# - model/enclosed-wide-bump/ctohm-cover.step|stl: cTOH-M frame (no-sanding version) with the wide cutout (same taper as the
 #   stock opening, 0.1 mm clearance), the magnet-ring recess filled, a blind pocket under the contact board's wire
 #   pads (solder joints, ID resistor) and a cable channel from there straight up to the cutout: 6.5 wide (4 wires of
 #   1.5 mm side by side), 1.0 deep (floor 0.4); the two side-wall ribs that don't fit the phone removed. Print the
@@ -25,7 +25,7 @@ def src(name):
         p = os.path.join(TOH_DESIGNS, sub, name)
         if os.path.exists(p): return p
     raise FileNotFoundError(name + " (set TOH_DESIGNS to a clone of github.com/sailfishos/toh-designs)")
-OUT = os.path.join(REPO, "model", "wide-bump"); os.makedirs(os.path.join(OUT, "step"), exist_ok=True)   # STLs; STEPs in step/
+OUT = os.path.join(REPO, "model", "enclosed-wide-bump"); os.makedirs(os.path.join(OUT, "step"), exist_ok=True)   # STLs; STEPs in step/
 CTOHM = App.Matrix(-1, 0, 0, -0.23,  0, 0, -1, -78.65,  0, -1, 0, 0,  0, 0, 0, 1)   # cTOH-M -> model frame
 P = lambda u, v, z: App.Vector(-37.0 + u, -78.8 + v, z)
 
