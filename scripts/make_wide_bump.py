@@ -40,7 +40,9 @@ FL0, SLOPE = 1.15, 0.92           # tapered edge: offset from the roof outline a
 CLEAR = 0.1                       # cutout clearance per side
 FLASH_U, FLASH_V, FLASH_R, CONE = 44.6, 134.0, 3.0, math.radians(25)
 # --- cover ---
-RING_C, RING_R, RING_Z = (37.05, 78.6), (21.85, 28.65), -2.3   # cTOH-M magnet-ring recess (0.7 deep): filled
+# cTOH-M magnet-ring recess (0.7 deep): filled with a solid disc over the whole recess. Its walls aren't a true circle
+# around RING_C (inner r 21.78-21.92, outer 28.63-28.77), so an annulus fill left a thin groove along both walls.
+RING_C, RING_R, RING_Z = (37.05, 78.6), (21.85, 28.65), -2.3
 CHANNEL_U, CHANNEL_D = (25.25, 31.75), 1.0                    # 6.5 wide: 4 wires x 1.5 + 0.5
 POCKET_U, POCKET_V, POCKET_Z = (25.0, 34.0), (9.5, 14.5), -2.7  # blind pocket under the wire pads (floor 0.3)
 # cTOH-M ribs that don't fit the phone (user, 2026-12-04: cut off by hand on every print): one on each long side's
@@ -81,7 +83,7 @@ def one(shape):
     assert s.isValid() and len(s.Solids) == 1, (s.isValid(), len(s.Solids))
     return s
 
-def write(shape, name, bed=False, ld=0.02):   # ld 0.02 leaves gaps along the filled ring's seam on the cover
+def write(shape, name, bed=False, ld=0.02):
     shape.exportStep(os.path.join(OUT, "step", name + ".step"))
     p = shape.copy()
     if bed: p.translate(App.Vector(0, 0, -p.BoundBox.ZMin))
@@ -122,8 +124,7 @@ lid = one(lid.cut(box(CHANNEL_U[0], CHANNEL_U[1], v0 - REB - 1, v0 - REB + LID_C
 s = Part.read(src("Optional_Frame-Final1-no sanding.step")).transformGeometry(CTOHM)
 if len(s.Solids) > 1:   # the cTOH-M STEP is several overlapping solids
     s = s.Solids[0].fuse(s.Solids[1:])
-c = P(RING_C[0], RING_C[1], RING_Z - 0.05)
-ring = Part.makeCylinder(RING_R[1] + 0.05, INNER - RING_Z + 0.05, c).cut(Part.makeCylinder(RING_R[0] - 0.05, INNER - RING_Z + 0.05, c))
+ring = Part.makeCylinder(RING_R[1] + 0.5, INNER - RING_Z + 0.2, P(RING_C[0], RING_C[1], RING_Z - 0.2))   # nothing above INNER there
 cutout = prism(FL0 + CLEAR, FACE - 1.0, FACE).fuse([loft(FACE, INNER, CLEAR), prism(flange_off(INNER) + CLEAR, INNER, INNER + 0.1)])
 cut_v = V0 - flange_off(INNER) - CLEAR          # the cutout's lower edge at the inner surface (~113.7)
 cover = s.fuse(ring).cut(cutout)
