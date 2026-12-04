@@ -30,7 +30,7 @@ TOH spec (pins, ID resistors, memory chip format): https://docs.sailfishos.org/D
  [RP2040-Zero + modules] on the breadboard
 ```
 
-- **Cover** (`model/breadboard-default-bump/`): the community **cTOH-M** frame from Jolla's [toh-designs](https://github.com/sailfishos/toh-designs) repo, laid flat for printing, plus the wire slot. The frame already has an indent for a contact board. One rib on each long side's inner wall (about 137 mm from the bottom edge) is removed: it didn't fit the phone and had to be cut off after every print; nothing else was changed
+- **Cover** (`model/breadboard-default-bump/`): the community **cTOH-M** frame from Jolla's [toh-designs](https://github.com/sailfishos/toh-designs) repo, laid flat for printing, plus the wire slot. The frame already has an indent for a contact board. Cleaned up for the phone: one rib on each long side's inner wall (about 137 mm from the bottom edge) is removed (it didn't fit the phone and had to be cut off after every print), and the magnet-ring recess and the empty clip slots on the inside are filled
 - **Contact board:** 0.6 mm thick, meant to sit flush in the indent. 7 gold pads should touch the phone's pins; vias carry the signals to wire pads on the other side, right above the slot
 - **Breakout board:** takes the wires, sets the cover's ID, ties INT to GND, protects the phone from USB backfeed, and gives the breadboard a clean 6-pin header
 
@@ -200,12 +200,12 @@ As far as I found, Sailfish has no way to prompt for a companion app on attach; 
 ## Files
 
 - `model/breadboard-default-bump/`: the DevKit cover as built, for a breadboard on the back: the wires go out through a slot in the cover. `ctohm-dev.stl`: cover frame (outside face down, ready for the slicer). `ctohm-bump-roof-down.stl`: camera bump (print roof down; `ctohm-bump.stl` is the older open-side-down variant). `indent-outline.txt`: indent outline used for the PCB
-- `model/enclosed-wide-bump/` (not printed yet): a generic base for enclosed covers, with no breadboard and no wires outside: the electronics sit in a compartment in a wider camera bump, and the wires run inside the cover. The wider bump should also stop the phone from rocking when it lies on its back (the stock bump is off-centre). `ctohm-cover.stl`: cTOH-M frame (the two side-wall ribs removed, as above) with a wide cutout and a 6.5 mm cable channel from the contact board up to it. `ctohm-bump.stl`: the bump, 5.7 mm from both long edges, with a compartment on the phone side for electronics. `ctohm-lid.stl`: snaps in to close the compartment. Made by `scripts/make_wide_bump.py`
+- `model/enclosed-wide-bump/` (not printed yet): a generic base for enclosed covers, with no breadboard and no wires outside: the electronics sit in a compartment in a wider camera bump, and the wires run inside the cover. The wider bump should also stop the phone from rocking when it lies on its back (the stock bump is off-centre). `ctohm-cover.stl`: the cleaned-up cTOH-M frame (as above) with a wide cutout and a 6.5 mm cable channel from the contact board up to it. `ctohm-bump.stl`: the bump, 5.7 mm from both long edges, with a compartment on the phone side for electronics. `ctohm-lid.stl`: snaps in to close the compartment. Made by `scripts/make_wide_bump.py`
 - STEP files of all models are in a `step/` folder next to the STLs
 - [pcb/contact/](pcb/contact/), [pcb/breakout/](pcb/breakout/): `make_board.py` generates the KiCad board (edit the script, not the board), `README.md` with details, `dev-toh-*-gerbers.zip` = current design (breakout: v3; the ordered v2 is `dev-toh-breakout-v2-gerbers-ordered.zip`)
 - [ID-modes.md](ID-modes.md): DEV vs CHIP mode in detail
 - `renders/`: `dev-cover.png` (model + slot), `pcb-check.png` (contact board in the cover), `breakout.png` (with through-hole parts), `breakout-bare.png` (bare board, shows the SMD pads), `clips-compare.png` (Jolla's clips vs cTOH-M's), `measure-cover-pads.png` (measurements on a real Inari Blue), `wiring.png` (cover slot → breakout), `wire-pads-outside.png` (wire pads seen through the slot)
-- `scripts/`: FreeCAD/Blender/Python scripts for the models and images
+- `scripts/`: FreeCAD/Blender/Python scripts for the models and images. `ctohm_base.py` is the cleaned-up cTOH-M frame and `wide_bump.py` the wide bump's shape (cutout + closed bump); every cover script starts from them, also in other projects, so a fix to the frame is made once
 - [firmware/](firmware/): RP2040-Zero firmware (Arduino)
 - [phone/](phone/): phone package (CLI tool, D-Bus service, app, symbiosis config, RPM build)
 - `media/`: photos and screenshots of the first build
